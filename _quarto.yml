@@ -1,21 +1,41 @@
 project:
   type: website
+  render:
+    - index.qmd
+    - methods.qmd
+    - results.qmd
+    - discussion.qmd
+    - conclusion.qmd
+  resources:
+    - report.pdf
 
 website:
   title: "Python Implementation of MISTy"
   navbar:
     left:
       - href: index.qmd
-        text: Home
-      - about.qmd
+        text: Introduction
+      - methods.qmd
+      - results.qmd
+      - discussion.qmd
+      - conclusion.qmd
+    right:
+      - text: PDF
+        href: report.pdf
+        icon: file-earmark-pdf
+      - text: Code
+        href: https://github.com/tanevskilab/misty/tree/c5c18a89d0863c914bbd5b768d1b1d5f72fb7667
+        icon: github
+  page-footer:
+    center: "Ezo Ozcan · Lab Rotation in the Saez and Tanevski labs · 2026"
+
+bibliography: references.bib
 
 format:
   html:
     theme:
-      - cosmo
-      - brand
+      light: cosmo
+      dark: darkly
     css: styles.css
     toc: true
-
-
-
+    html-math-method: mathjax

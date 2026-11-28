@@ -1,7 +1,7 @@
 ---
-title: "Python Implementation of MISTy"
+title: "Introduction"
 ---
 
-This is a Quarto website.
+This is the report of the lab rotation project "Python Implementation of MISTy" in the Saez and Tanevski labs (September–December 2026).
 
-To learn more about Quarto websites visit <https://quarto.org/docs/websites>.
+{{< include sections/_introduction.qmd >}}

@@ -1,0 +1,5 @@
+---
+title: "Conclusion"
+---
+
+{{< include sections/_conclusion.qmd >}}

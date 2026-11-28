@@ -1,0 +1,7 @@
+All in all, the Python implementation of MISTy offers more flexibility, convenience, and usability, while preserving the original functionality of MISTy. The Python implementation also integrates well with the scverse ecosystem, making it easier to use with other spatial omics tools. In the future, the implementation will be expanded to include more models, importance computation methods, more tests, and other features to improve the usability and functionality of MISTy.
+
+## Acknowledgements {.unnumbered}
+I would like to thank my supervisors, Leoni Zimmermann, Dr. Jovan Tanevski, Dr. Denes Türei, and all Saez and Tanevski lab members for their support and guidance throughout the project.
+
+## AI Usage Statement {.unnumbered}
+Throughout the project, Claude (Anthropic) was used for debugging and code efficiency and readability improvement suggestions. In this report, Claude was used to proofread the text. The author takes full responsibility for the content of this report.

@@ -1,0 +1,40 @@
+---
+title: "Python Implementation of MISTy"
+subtitle: "Report for the Lab Rotation in the Saez and Tanevski labs"
+author: "Ezo Ozcan"
+date: today
+bibliography: references.bib
+format:
+  pdf:
+    documentclass: article
+    toc: true
+    number-sections: true
+    colorlinks: true
+    geometry: margin=2.5cm
+---
+
+
+# Introduction
+
+{{< include sections/_introduction.qmd >}}
+
+# Methods
+
+{{< include sections/_methods.qmd >}}
+
+# Results
+
+{{< include sections/_results.qmd >}}
+
+# Discussion
+
+{{< include sections/_discussion.qmd >}}
+
+# Conclusion
+
+{{< include sections/_conclusion.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

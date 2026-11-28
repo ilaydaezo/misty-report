@@ -1,0 +1,5 @@
+---
+title: "Discussion"
+---
+
+{{< include sections/_discussion.qmd >}}

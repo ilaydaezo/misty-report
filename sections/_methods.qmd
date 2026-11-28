@@ -1,0 +1,61 @@
+## Views
+
+**Intraview:** marker expression on spatial unit level (spatial units $\times$ markers). This matrix is, therefore, equal to the expression matrix.
+
+**Juxtaview:** marker expression on neighborhood level. To compute the juxtaview matrix, Delaunay triangulation neighbors are found with `squidpy.gr.spatial_neighbors_delaunay` [@palla2022], which outputs the `juxtaview_connectivities` matrix. Matrix multiplication of the connectivities with the expression matrix creates the juxtaview matrix. In the juxtaview matrix, each spatial unit, $i$ (rows), carries the sum of marker expression of its neighbors, $N(i)$ (the spatial unit itself is excluded), per each marker:
+  $$
+  x^{juxta}_{i} = \sum_{j \in N(i)} x_j
+  $$ {#eq-juxta}
+
+**Paraview:** marker expression at the tissue level. To compute the paraview matrix, the distances of spatial units to each spatial unit are computed by `squidpy.gr.spatial_neighbors_radius`, which outputs the `paraview_distances` matrix. Then, the distances are weighted by a Gaussian kernel and multiplied by the expression matrix, which creates the paraview matrix, where each spatial unit (row) holds the sum of the expression of all cells within a radius, excluding the spatial unit itself and its closest spatial units:
+  $$
+  x^{para}_{i} = \sum_{j:\, zoi < d_{ij} \le r_{max}} w_{ij}\, x_j, \qquad
+  w_{ij} = e^{-d_{ij}^2 / l^2}, \qquad
+  r_{max} = l \sqrt{-\ln w_{min}}
+  $$ {#eq-para}
+
+  - $l$: length scale; $zoi$: zone of indifference that excludes the closest spatial units; $w_{min}$: smallest weight still counted (default 0.01, `min_weight` threshold).
+
+**Custom views:** any spatial or functional context as a matrix. The only criterion is the same order of spatial units in the view matrix as in the expression matrix.
+
+**Prior Knowledge Views:** a view made of prior knowledge. These views are created by using the `add_custom_dc_view` wrapper function that takes the normalized expression matrix and the resource name as input. The available input resources are: CollecTRI, PROGENy, Hallmark. This wrapper function uses these resource names to access decoupler's wrapper function around OmniPath to fetch the prior knowledge. Then decoupler uses Univariate Linear Model (ULM) to run an enrichment analysis and returns the enrichment scores [@badia2022]. The enrichment scores are then used to create a custom view matrix.
+
+## View Models
+
+Two types of models are available to predict the target marker expression from the view matrices: linear regression and random forest.
+
+**Linear Regression:** Assumes a linear relationship between predictor markers (independent variables) and the target marker (dependent variable). It fits a hyperplane that minimizes the sum of squared differences between observed values and the prediction. From this fitting, coefficients are found for each predictor marker $j$. t-values are computed from coefficients and reported as marker importances: 
+  $$
+  \hat y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_p x_p
+  $$ {#eq-lr}
+  $$
+  t_j = \frac{\hat\beta_j}{SE(\hat\beta_j)}
+  $$ {#eq-tvalue}
+  - $SE(\hat\beta_j)$: standard error of the coefficient.
+
+For the linear regression model, `LinearRegression` from `scikit-learn` [@pedregosa2011] is used. Predictions are done using 10-fold cross-validation.
+
+**Random Forest:** An ensemble of decision trees that captures non-linear relationships and interactions between markers. Here, the predictor importance is the average of the total reduction in variance from all splits of that predictor. Then, the importances are normalized to sum to 1. 
+
+For Random Forest, `RandomForestRegressor` from `scikit-learn` is used. Out-of-bag predictions are collected.
+
+**Linear Regression with Ridge Regularization:** The same linear model, but large coefficients are penalized:
+  $$
+  \hat y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_p x_p, \qquad
+  \min_{\beta} \; \sum_i (y_i - \hat y_i)^2 + \alpha \sum_{j=1}^{p} \beta_j^2
+  $$ {#eq-ridge}
+  - $\alpha$: regularization strength; a larger $\alpha$ shrinks the coefficients more towards 0.
+
+This model is built only for a multiview model using `RidgeCV` from `scikit-learn`. The predictions are cross-validated predictions for all views. The coefficients from the model are the view contributions. The negative values are set to 0 and normalized to sum to 1.
+
+## Model Performances
+
+Each model's performance is measured by the coefficient of determination, $R^2$, which is the proportion of variance in the target marker explained by the predictor markers:
+  $$
+  R^2 = 1 - \frac{\sum_i (y_i - \hat y_i)^2}{\sum_i (y_i - \bar y)^2}
+  $$ {#eq-r2}
+
+$R^2$ values are averaged over the folds and clipped at 0. A fold with no target variance also gets $R^2 = 0$. Additionally, to assess the contribution of views to target marker prediction, the **multiview gain** is computed. The multiview gain is the difference between the multiview model's $R^2$ and the intraview model's $R^2$:
+  $$
+  \text{gain} = R^2_{multi} - R^2_{intra}
+  $$ {#eq-gain}

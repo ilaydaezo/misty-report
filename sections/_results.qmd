@@ -1,0 +1,34 @@
+## The `Misty` Object
+
+MISTy was developed in an object-oriented way. The main object is the `Misty` class with attributes:
+
+- `.adata`: A copy of the input AnnData object or the input SpatialData object's table (user specifies with `table_key`, `element`, and `coordinate_system`) in the AnnData format.
+- `.spatial_key`: Key in AnnData.obsm where the spatial coordinates are stored. "spatial" if data is a SpatialData object, in which centroid coordinates are computed by `spatialdata.get_centroids`.
+- `.views`: A list of views that is used to build models.
+
+The input `.adata` holds the expression matrix (`.adata.X`), which is the baseline for MISTy. The expression matrix should have spatial units as rows and markers as columns. It is possible to filter the expression matrix to select only highly variable genes, or specified marker or spatial unit names, with the functions `select_hvg`, `select_obs`, and `select_vars`. However, the expression matrix can only be filtered before adding any views.
+
+Each view is a matrix with the same number of rows as the expression matrix (see Methods). The user selects which views to compute and include in the model building. Each computed view with its respective function (`add_intraview`, `add_juxtaview`, `add_paraview`, `add_custom_view`,  `add_custom_dc_view`) is stored in `.adata.obsm` with the respective names. Note that not necessarily all computed views are used in the model building. For this, `include_views` and `exclude_views` functions are used to modify the `.views` attribute, which is a list of view names that are used in the model building.
+
+## Building the Models per Marker
+
+The `build_models` function builds the models for all markers in parallel using `joblib`: each target marker is one job, run by the `fit_marker` function. For its target marker, `fit_marker` first builds the view models with the selected model type for the target marker. In each view, the target marker column is dropped, and the rest of the matrix is used as predictors to predict the target marker. Each prediction from each view model is kept. Then, the multiview model, linear regression with ridge regularization, is built on the predictions of the view models to predict the target marker. 
+
+For each view model, predictor importances are stored in `.adata.varp["<view>_importances"]` when the view has the same markers as the expression matrix (intraview, juxtaview, paraview), and in `.adata.varm["<view>_importances"]` otherwise (custom and prior-knowledge views). The multiview model's coefficients of each view model, the view contributions, are stored in `.adata.varm["multiview_importances"]`. The performances of each view model and the multiview model are computed by $R^2$ (see Methods) and stored in `.adata.varm["performances"]`. Lastly, many plotting functions are written to visualize different aspects of the results.
+
+## Example Workflow
+
+To show the usage of MISTy, a [tutorial](https://github.com/tanevskilab/misty/blob/c5c18a89d0863c914bbd5b768d1b1d5f72fb7667/docs/tutorial.ipynb) is provided in the repository. Throughout the tutorial, an example dataset of Visium HD mouse brain is used. Preprocessing, view generation, model building, and plotting steps are shown.
+
+The same dataset is used to benchmark the runtime and memory usage of MISTy in Python and R. The results are shown in the table below.
+
+| Tool | Runtime (LR) | Runtime (RF) | Peak memory (LR) | Peak memory (RF) |
+|---|---|---|---|---|
+| misty (Python) | ~1 min | ~1 h | 5 GB | 5.6 GB |
+| mistyR | ~42 min | not measured | ~2 GB | not measured |
+
+: Runtime and peak memory with 16 cores on the same data, on a shared compute server.
+
+## Software quality 
+
+Unit tests are written to check view generation correctness. Type checking by `mypy` and automatic formatting by `ruff` are done on every commit.
