@@ -1,0 +1,135 @@
+[
+  {
+    "objectID": "conclusion.html",
+    "href": "conclusion.html",
+    "title": "Conclusion",
+    "section": "",
+    "text": "All in all, the Python implementation of MISTy offers more flexibility, convenience, and usability, while preserving the original functionality of MISTy. The Python implementation also integrates well with the scverse ecosystem, making it easier to use with other spatial omics tools. In the future, the implementation will be expanded to include more models, importance computation methods, more tests, and other features to improve the usability and functionality of MISTy."
+  },
+  {
+    "objectID": "conclusion.html#acknowledgements",
+    "href": "conclusion.html#acknowledgements",
+    "title": "Conclusion",
+    "section": "Acknowledgements",
+    "text": "Acknowledgements\nI would like to thank my supervisors, Leoni Zimmermann, Dr. Jovan Tanevski, Dr. Denes Türei, and all Saez and Tanevski lab members for their support and guidance throughout the project."
+  },
+  {
+    "objectID": "conclusion.html#ai-usage-statement",
+    "href": "conclusion.html#ai-usage-statement",
+    "title": "Conclusion",
+    "section": "AI Usage Statement",
+    "text": "AI Usage Statement\nThroughout the project, Claude (Anthropic) was used for debugging and code efficiency and readability improvement suggestions. In this report, Claude was used to proofread the text. The author takes full responsibility for the content of this report."
+  },
+  {
+    "objectID": "results.html",
+    "href": "results.html",
+    "title": "Results",
+    "section": "",
+    "text": "MISTy was developed in an object-oriented way. The main object is the Misty class with attributes:\n\n.adata: A copy of the input AnnData object or the input SpatialData object’s table (user specifies with table_key, element, and coordinate_system) in the AnnData format.\n.spatial_key: Key in AnnData.obsm where the spatial coordinates are stored. “spatial” if data is a SpatialData object, in which centroid coordinates are computed by spatialdata.get_centroids.\n.views: A list of views that is used to build models.\n\nThe input .adata holds the expression matrix (.adata.X), which is the baseline for MISTy. The expression matrix should have spatial units as rows and markers as columns. It is possible to filter the expression matrix to select only highly variable genes, or specified marker or spatial unit names, with the functions select_hvg, select_obs, and select_vars. However, the expression matrix can only be filtered before adding any views.\nEach view is a matrix with the same number of rows as the expression matrix (see Methods). The user selects which views to compute and include in the model building. Each computed view with its respective function (add_intraview, add_juxtaview, add_paraview, add_custom_view, add_custom_dc_view) is stored in .adata.obsm with the respective names. Note that not necessarily all computed views are used in the model building. For this, include_views and exclude_views functions are used to modify the .views attribute, which is a list of view names that are used in the model building."
+  },
+  {
+    "objectID": "results.html#the-misty-object",
+    "href": "results.html#the-misty-object",
+    "title": "Results",
+    "section": "",
+    "text": "MISTy was developed in an object-oriented way. The main object is the Misty class with attributes:\n\n.adata: A copy of the input AnnData object or the input SpatialData object’s table (user specifies with table_key, element, and coordinate_system) in the AnnData format.\n.spatial_key: Key in AnnData.obsm where the spatial coordinates are stored. “spatial” if data is a SpatialData object, in which centroid coordinates are computed by spatialdata.get_centroids.\n.views: A list of views that is used to build models.\n\nThe input .adata holds the expression matrix (.adata.X), which is the baseline for MISTy. The expression matrix should have spatial units as rows and markers as columns. It is possible to filter the expression matrix to select only highly variable genes, or specified marker or spatial unit names, with the functions select_hvg, select_obs, and select_vars. However, the expression matrix can only be filtered before adding any views.\nEach view is a matrix with the same number of rows as the expression matrix (see Methods). The user selects which views to compute and include in the model building. Each computed view with its respective function (add_intraview, add_juxtaview, add_paraview, add_custom_view, add_custom_dc_view) is stored in .adata.obsm with the respective names. Note that not necessarily all computed views are used in the model building. For this, include_views and exclude_views functions are used to modify the .views attribute, which is a list of view names that are used in the model building."
+  },
+  {
+    "objectID": "results.html#building-the-models-per-marker",
+    "href": "results.html#building-the-models-per-marker",
+    "title": "Results",
+    "section": "Building the Models per Marker",
+    "text": "Building the Models per Marker\nThe build_models function builds the models for all markers in parallel using joblib: each target marker is one job, run by the fit_marker function. For its target marker, fit_marker first builds the view models with the selected model type for the target marker. In each view, the target marker column is dropped, and the rest of the matrix is used as predictors to predict the target marker. Each prediction from each view model is kept. Then, the multiview model, linear regression with ridge regularization, is built on the predictions of the view models to predict the target marker.\nFor each view model, predictor importances are stored in .adata.varp[\"&lt;view&gt;_importances\"] when the view has the same markers as the expression matrix (intraview, juxtaview, paraview), and in .adata.varm[\"&lt;view&gt;_importances\"] otherwise (custom and prior-knowledge views). The multiview model’s coefficients of each view model, the view contributions, are stored in .adata.varm[\"multiview_importances\"]. The performances of each view model and the multiview model are computed by \\(R^2\\) (see Methods) and stored in .adata.varm[\"performances\"]. Lastly, many plotting functions are written to visualize different aspects of the results."
+  },
+  {
+    "objectID": "results.html#example-workflow",
+    "href": "results.html#example-workflow",
+    "title": "Results",
+    "section": "Example Workflow",
+    "text": "Example Workflow\nTo show the usage of MISTy, a tutorial is provided in the repository. Throughout the tutorial, an example dataset of Visium HD mouse brain is used. Preprocessing, view generation, model building, and plotting steps are shown.\nThe same dataset is used to benchmark the runtime and memory usage of MISTy in Python and R. The results are shown in the table below.\n\nRuntime and peak memory with 16 cores on the same data, on a shared compute server.\n\n\n\n\n\n\n\n\n\nTool\nRuntime (LR)\nRuntime (RF)\nPeak memory (LR)\nPeak memory (RF)\n\n\n\n\nmisty (Python)\n~1 min\n~1 h\n5 GB\n5.6 GB\n\n\nmistyR\n~42 min\nnot measured\n~2 GB\nnot measured"
+  },
+  {
+    "objectID": "results.html#software-quality",
+    "href": "results.html#software-quality",
+    "title": "Results",
+    "section": "Software quality",
+    "text": "Software quality\nUnit tests are written to check view generation correctness. Type checking by mypy and automatic formatting by ruff are done on every commit."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Introduction",
+    "section": "",
+    "text": "This is the report of the lab rotation project “Python Implementation of MISTy” in the Saez and Tanevski labs (September–December 2026)."
+  },
+  {
+    "objectID": "index.html#spatial-omics",
+    "href": "index.html#spatial-omics",
+    "title": "Introduction",
+    "section": "Spatial Omics",
+    "text": "Spatial Omics\nUnderstanding how tissue organization relates to tissue function is a fundamental question in biology. Spatial omics technologies are rapidly progressing to address this question across various omics layers, including genomics, transcriptomics, proteomics, and metabolomics. These technologies make use of various methods to measure the expression of molecules in a spatially resolved manner with increasing resolution and throughput. These methods include imaging-based approaches, such as CODEX (Kuswanto et al. 2023) and Imaging Mass Cytometry (Meyer et al. 2026), and sequencing-based approaches, such as Visium HD (Oliveira et al. 2025) and Slide-seq (Rodriques et al. 2019). However, this classification is not strict, as some methods combine both approaches, such as Stereo-CITE-seq (Liao et al. 2023). While many technologies that create spatial omics data are increasing, many bioinformatics tools are being developed to extract meaningful spatial information from these data. These tools address various topics, such as which genes’ expression is spatially variable, SPARK (Sun et al. 2020); identification of spatially correlated genes, SpatialCorr (Bernstein et al. 2022); leveraging spatial information for identifying cell-cell interactions, CellPhoneDB (Troulé et al. 2025); and many more. In this project, the main focus is on MISTy, a machine learning framework that extracts spatial information from spatial omics data and provides insights into the contribution of different spatial contexts to gene expression (Tanevski et al. 2022)."
+  },
+  {
+    "objectID": "index.html#misty",
+    "href": "index.html#misty",
+    "title": "Introduction",
+    "section": "MISTy",
+    "text": "MISTy\nMISTy (Multiview Intercellular SpaTial modeling framework) is an explainable machine learning framework. It answers how much a gene’s expression can be explained by the spatial information. To do this, MISTy builds views that represent either a spatial or a functional context. To illustrate, MISTy offers three pre-defined spatial view options: intraview, juxtaview, and paraview. Intraview is the marker expression at the spatial unit level, segmented cells or spots. Juxtaview is the marker expression at the Delaunay neighboring spatial units level. Lastly, paraview is the marker expression at the tissue level. In addition to these views, any spatial or functional context could be included. For example, transcription factor activities across spatial units, or marker expressions in selected tissue regions. After building views, a machine learning model is trained on each view to predict for actual measured marker expressions. These predictions show how well view models perform and how much each predictor marker affects the prediction of a target gene in each view. Then, a multiview model is built on the ensemble of the individual view predictions to again predict the target marker expression. With this multiview model, MISTy asks how much spatial and functional contexts improve the target marker prediction and, if they improve, what is the share of their contribution to the target marker’s expression. (Tanevski et al. 2022)"
+  },
+  {
+    "objectID": "index.html#why-python-implementation-of-misty-is-needed",
+    "href": "index.html#why-python-implementation-of-misty-is-needed",
+    "title": "Introduction",
+    "section": "Why Python Implementation of MISTy is Needed?",
+    "text": "Why Python Implementation of MISTy is Needed?\nMISTy was originally written only in R; however, Python usage has increased gradually. Therefore, it was important to have MISTy in Python. This implementation in Python also offered an opportunity to modernize MISTy and make it compatible with modern standards. Throughout the implementation, MISTy became more flexible in view generation and input data types. The modern spatial omics data structures, AnnData (Virshup et al. 2024) and SpatialData (Marconato et al. 2025), were also integrated into its framework in Python. These objects are being widely used by bioinformatics methods for spatial omics data. Therefore, now the variety of tools from these methods, for example, squidpy (Palla et al. 2022) and scanpy (Wolf et al. 2018), can be directly used on MISTy objects in Python. The AnnData and SpatialData objects also offers an internal alignment of many matrices, which is crucial for MISTy, particularly in multiview model to combine each view across the same spatial unit. Lastly, during the implementation, easier access to prior knowledge was supported via the Decoupler-to-Omnipath link (Badia-i-Mompel et al. 2022; Türei et al. 2021), which offers the possibility to add a prior knowledge view easily from various resources. In conclusion, the Python implementation is needed for a MISTy that is more convenient to use and more flexible."
+  },
+  {
+    "objectID": "index.html#project-aim",
+    "href": "index.html#project-aim",
+    "title": "Introduction",
+    "section": "Project Aim",
+    "text": "Project Aim\nThis project aimed to implement MISTy as a standalone, documented Python package that preserves the MISTy functionality while being compatible with the modern Python ecosystem and to make it more flexible and convenient to use."
+  },
+  {
+    "objectID": "index.html#useful-links",
+    "href": "index.html#useful-links",
+    "title": "Introduction",
+    "section": "Useful Links",
+    "text": "Useful Links\n\ntanevskilab/misty @ c5c18a8: The version of the implementation repository at the author’s last commit.\nLab Notebook\nPresentation\nPython Implementation of MISTy: GitHub issue card for the project."
+  },
+  {
+    "objectID": "methods.html",
+    "href": "methods.html",
+    "title": "Methods",
+    "section": "",
+    "text": "Intraview: marker expression on spatial unit level (spatial units \\(\\times\\) markers). This matrix is, therefore, equal to the expression matrix.\nJuxtaview: marker expression on neighborhood level. To compute the juxtaview matrix, Delaunay triangulation neighbors are found with squidpy.gr.spatial_neighbors_delaunay (Palla et al. 2022), which outputs the juxtaview_connectivities matrix. Matrix multiplication of the connectivities with the expression matrix creates the juxtaview matrix. In the juxtaview matrix, each spatial unit, \\(i\\) (rows), carries the sum of marker expression of its neighbors, \\(N(i)\\) (the spatial unit itself is excluded), per each marker: \\[\n  x^{juxta}_{i} = \\sum_{j \\in N(i)} x_j\n   \\tag{1}\\]\nParaview: marker expression at the tissue level. To compute the paraview matrix, the distances of spatial units to each spatial unit are computed by squidpy.gr.spatial_neighbors_radius, which outputs the paraview_distances matrix. Then, the distances are weighted by a Gaussian kernel and multiplied by the expression matrix, which creates the paraview matrix, where each spatial unit (row) holds the sum of the expression of all cells within a radius, excluding the spatial unit itself and its closest spatial units: \\[\n  x^{para}_{i} = \\sum_{j:\\, zoi &lt; d_{ij} \\le r_{max}} w_{ij}\\, x_j, \\qquad\n  w_{ij} = e^{-d_{ij}^2 / l^2}, \\qquad\n  r_{max} = l \\sqrt{-\\ln w_{min}}\n   \\tag{2}\\]\n\n\\(l\\): length scale; \\(zoi\\): zone of indifference that excludes the closest spatial units; \\(w_{min}\\): smallest weight still counted (default 0.01, min_weight threshold).\n\nCustom views: any spatial or functional context as a matrix. The only criterion is the same order of spatial units in the view matrix as in the expression matrix.\nPrior Knowledge Views: a view made of prior knowledge. These views are created by using the add_custom_dc_view wrapper function that takes the normalized expression matrix and the resource name as input. The available input resources are: CollecTRI, PROGENy, Hallmark. This wrapper function uses these resource names to access decoupler’s wrapper function around OmniPath to fetch the prior knowledge. Then decoupler uses Univariate Linear Model (ULM) to run an enrichment analysis and returns the enrichment scores (Badia-i-Mompel et al. 2022). The enrichment scores are then used to create a custom view matrix."
+  },
+  {
+    "objectID": "methods.html#views",
+    "href": "methods.html#views",
+    "title": "Methods",
+    "section": "",
+    "text": "Intraview: marker expression on spatial unit level (spatial units \\(\\times\\) markers). This matrix is, therefore, equal to the expression matrix.\nJuxtaview: marker expression on neighborhood level. To compute the juxtaview matrix, Delaunay triangulation neighbors are found with squidpy.gr.spatial_neighbors_delaunay (Palla et al. 2022), which outputs the juxtaview_connectivities matrix. Matrix multiplication of the connectivities with the expression matrix creates the juxtaview matrix. In the juxtaview matrix, each spatial unit, \\(i\\) (rows), carries the sum of marker expression of its neighbors, \\(N(i)\\) (the spatial unit itself is excluded), per each marker: \\[\n  x^{juxta}_{i} = \\sum_{j \\in N(i)} x_j\n   \\tag{1}\\]\nParaview: marker expression at the tissue level. To compute the paraview matrix, the distances of spatial units to each spatial unit are computed by squidpy.gr.spatial_neighbors_radius, which outputs the paraview_distances matrix. Then, the distances are weighted by a Gaussian kernel and multiplied by the expression matrix, which creates the paraview matrix, where each spatial unit (row) holds the sum of the expression of all cells within a radius, excluding the spatial unit itself and its closest spatial units: \\[\n  x^{para}_{i} = \\sum_{j:\\, zoi &lt; d_{ij} \\le r_{max}} w_{ij}\\, x_j, \\qquad\n  w_{ij} = e^{-d_{ij}^2 / l^2}, \\qquad\n  r_{max} = l \\sqrt{-\\ln w_{min}}\n   \\tag{2}\\]\n\n\\(l\\): length scale; \\(zoi\\): zone of indifference that excludes the closest spatial units; \\(w_{min}\\): smallest weight still counted (default 0.01, min_weight threshold).\n\nCustom views: any spatial or functional context as a matrix. The only criterion is the same order of spatial units in the view matrix as in the expression matrix.\nPrior Knowledge Views: a view made of prior knowledge. These views are created by using the add_custom_dc_view wrapper function that takes the normalized expression matrix and the resource name as input. The available input resources are: CollecTRI, PROGENy, Hallmark. This wrapper function uses these resource names to access decoupler’s wrapper function around OmniPath to fetch the prior knowledge. Then decoupler uses Univariate Linear Model (ULM) to run an enrichment analysis and returns the enrichment scores (Badia-i-Mompel et al. 2022). The enrichment scores are then used to create a custom view matrix."
+  },
+  {
+    "objectID": "methods.html#view-models",
+    "href": "methods.html#view-models",
+    "title": "Methods",
+    "section": "View Models",
+    "text": "View Models\nTwo types of models are available to predict the target marker expression from the view matrices: linear regression and random forest.\nLinear Regression: Assumes a linear relationship between predictor markers (independent variables) and the target marker (dependent variable). It fits a hyperplane that minimizes the sum of squared differences between observed values and the prediction. From this fitting, coefficients are found for each predictor marker \\(j\\). t-values are computed from coefficients and reported as marker importances: \\[\n  \\hat y = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + \\dots + \\beta_p x_p\n   \\tag{3}\\] \\[\n  t_j = \\frac{\\hat\\beta_j}{SE(\\hat\\beta_j)}\n   \\tag{4}\\] - \\(SE(\\hat\\beta_j)\\): standard error of the coefficient.\nFor the linear regression model, LinearRegression from scikit-learn (Pedregosa et al. 2011) is used. Predictions are done using 10-fold cross-validation.\nRandom Forest: An ensemble of decision trees that captures non-linear relationships and interactions between markers. Here, the predictor importance is the average of the total reduction in variance from all splits of that predictor. Then, the importances are normalized to sum to 1.\nFor Random Forest, RandomForestRegressor from scikit-learn is used. Out-of-bag predictions are collected.\nLinear Regression with Ridge Regularization: The same linear model, but large coefficients are penalized: \\[\n  \\hat y = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + \\dots + \\beta_p x_p, \\qquad\n  \\min_{\\beta} \\; \\sum_i (y_i - \\hat y_i)^2 + \\alpha \\sum_{j=1}^{p} \\beta_j^2\n   \\tag{5}\\] - \\(\\alpha\\): regularization strength; a larger \\(\\alpha\\) shrinks the coefficients more towards 0.\nThis model is built only for a multiview model using RidgeCV from scikit-learn. The predictions are cross-validated predictions for all views. The coefficients from the model are the view contributions. The negative values are set to 0 and normalized to sum to 1."
+  },
+  {
+    "objectID": "methods.html#model-performances",
+    "href": "methods.html#model-performances",
+    "title": "Methods",
+    "section": "Model Performances",
+    "text": "Model Performances\nEach model’s performance is measured by the coefficient of determination, \\(R^2\\), which is the proportion of variance in the target marker explained by the predictor markers: \\[\n  R^2 = 1 - \\frac{\\sum_i (y_i - \\hat y_i)^2}{\\sum_i (y_i - \\bar y)^2}\n   \\tag{6}\\]\n\\(R^2\\) values are averaged over the folds and clipped at 0. A fold with no target variance also gets \\(R^2 = 0\\). Additionally, to assess the contribution of views to target marker prediction, the multiview gain is computed. The multiview gain is the difference between the multiview model’s \\(R^2\\) and the intraview model’s \\(R^2\\): \\[\n  \\text{gain} = R^2_{multi} - R^2_{intra}\n   \\tag{7}\\]"
+  },
+  {
+    "objectID": "discussion.html",
+    "href": "discussion.html",
+    "title": "Discussion",
+    "section": "",
+    "text": "Python implementation of MISTy has offered opportunities to improve the original R implementation. While the main aim is to provide the same functionality, this implementation also increases the usability, convenience, and flexibility of the tool. The following points summarize the differences and improvements:\n\nInput Data: In R, the input data is tibbles for expression and spatial coordinates, while in Python, the input data is an AnnData or SpatialData object, which fits into the current spatial omics workflows. This integration also allows for using tools from the scverse ecosystem (Virshup et al. 2023), such as squidpy and scanpy. Additionally, AnnData and SpatialData allow sparse matrices, which improves memory efficiency and speed for large datasets.\nResult Storage: In R, the results are stored as txt files in folders after each run, while in Python, the results are stored in the AnnData object, which allows for easier access. This object collects everything in one place, including the expression matrix, spatial coordinates, computed views, and model results, which the plotting functions read directly. This makes it easier to manage and analyze the results.\nView Selection: In R, the baseline is the intraview. While the user can exclude other views with remove_views, the intraview can only be removed with the bypass.intra parameter. In Python, the baseline is the expression matrix, and the user can select which views to include or exclude with include_views and exclude_views functions. This allows for more flexibility and more consistency in view selection.\nMethod: MISTy in R is a data-driven method. A user can only add prior-knowledge views if they access prior-knowledge information and put it in a correct matrix format. However, in Python, the user can add prior-knowledge views easily with the wrapper function add_custom_dc_view. With this function, prior-knowledge information from CollecTRI (Müller-Dott et al. 2023), PROGENy (Schubert et al. 2018), or Hallmark (Liberzon et al. 2015) is fetched from OmniPath, and enrichment scores are computed with decoupler, which are then added as a custom view. This allows for more flexibility and convenience in adding prior-knowledge views. Future plans include adding more prior knowledge resources, for example, for ligand-receptor views.\nAvailable Models: In R, Random Forest, linear, gradient boosting, MARS, bagged MARS, SVM, and MLP models are available. In Python, only linear and random forest models are available, which will be expanded in the future.\nImportance Computation: In R, importances are standardized per target and weighted by 1 - p-values from the multiview model. In Python, currently, the linear model reports t-values, and the random forest reports the average total reduction in variance from all splits of that predictor, normalized to sum to 1. Future plans include implementing SHAP values for models to achieve comparable scale of importances across models.\nRuntime and Memory: The Python implementation shows a reduced runtime for linear regression models. While the runtime is not measured for random forest models in R, the runtime is estimated to be longer than the Python implementation. Future plans include implementing an optional GPU backend to improve the runtime further. However, the peak memory usage is higher in the Python implementation. This could be the result of having the layered structure of the AnnData object that stores everything in one place. To reduce memory usage, the unused matrices in model building, e.g., distance matrices and connectivity matrices, could be removed after the view matrices are computed.\n\n\n\n\n\nReferences\n\nLiberzon, Arthur, Chet Birger, Helga Thorvaldsdóttir, Mahmoud Ghandi, Jill P. Mesirov, and Pablo Tamayo. 2015. “The Molecular Signatures Database Hallmark Gene Set Collection.” Cell Systems 1 (6): 417–25. https://doi.org/10.1016/j.cels.2015.12.004.\n\n\nMüller-Dott, Sophia, Eirini Tsirvouli, Miguel Vazquez, Ricardo O. Ramirez Flores, Pau Badia-i-Mompel, et al. 2023. “Expanding the Coverage of Regulons from High-Confidence Prior Knowledge for Accurate Estimation of Transcription Factor Activities.” Nucleic Acids Research 51 (20): 10934–49. https://doi.org/10.1093/nar/gkad841.\n\n\nSchubert, Michael, Bertram Klinger, Martina Klünemann, Anja Sieber, Florian Uhlitz, et al. 2018. “Perturbation-Response Genes Reveal Signaling Footprints in Cancer Gene Expression.” Nature Communications 9: 20. https://doi.org/10.1038/s41467-017-02391-6.\n\n\nVirshup, Isaac, Danila Bredikhin, Lukas Heumos, et al. 2023. “The Scverse Project Provides a Computational Ecosystem for Single-Cell Omics Data Analysis.” Nature Biotechnology 41: 604–6. https://doi.org/10.1038/s41587-023-01733-8."
+  }
+]
